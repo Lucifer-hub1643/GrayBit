@@ -18,7 +18,7 @@ import type { HeroPointer } from "@/components/BrainHero";
 
 import {
   COMPANY,
-  SERVICES,
+  FEATURED_SERVICES,
   CASE_STUDIES,
   PROCESS_STEPS,
   CLIENT_LOGOS,
@@ -287,7 +287,7 @@ function ServicesPreview() {
         </SectionReveal>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {SERVICES.map((s, i) => {
+          {FEATURED_SERVICES.map((s, i) => {
             const Icon = s.icon;
             return (
               <SectionReveal key={s.title} delay={i * 60} direction="up">
@@ -295,6 +295,7 @@ function ServicesPreview() {
                   <Link
                     to="/services/$slug"
                     params={{ slug: s.slug }}
+                    aria-label={s.title}
                     data-cursor="grow"
                     className="block h-full"
                   >

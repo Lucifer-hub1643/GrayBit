@@ -16,7 +16,7 @@ import { SplitText } from "@/components/SplitText";
 import { Magnetic } from "@/components/Magnetic";
 import { TiltCard } from "@/components/TiltCard";
 import { AuroraShader } from "@/components/AuroraShader";
-import { SERVICES, COMPANY } from "@/lib/content";
+import { SERVICES, COMPANY, SITE_URL } from "@/lib/content";
 import type { Service } from "@/lib/content";
 
 export const Route = createFileRoute("/services_/$slug")({
@@ -29,7 +29,9 @@ export const Route = createFileRoute("/services_/$slug")({
     if (!service) {
       return { meta: [{ title: `Service not found | ${COMPANY.name}` }] };
     }
+    const canonical = `${SITE_URL}/services/${service.slug}`;
     return {
+      links: [{ rel: "canonical", href: canonical }],
       meta: [
         { title: `${service.title} | ${COMPANY.name}` },
         { name: "description", content: service.detail.intro.slice(0, 160) },
@@ -45,7 +47,9 @@ function ServiceDetailPage() {
   const { slug } = Route.useParams();
   const service = SERVICES.find((s) => s.slug === slug)!;
   const Icon = service.icon;
-  const related = SERVICES.filter((s) => s.slug !== slug).slice(0, 3);
+  const related = service.relatedSlugs
+    ? SERVICES.filter((s) => service.relatedSlugs?.includes(s.slug))
+    : SERVICES.filter((s) => s.slug !== slug).slice(0, 3);
 
   return (
     <SiteLayout>
@@ -259,14 +263,15 @@ function ServiceDetailPage() {
                   <Link
                     to="/services/$slug"
                     params={{ slug: s.slug }}
+                    aria-label={s.title}
                     data-cursor="grow"
                     className="block group h-full"
                   >
                     <div className="h-full p-6 md:p-7 rounded-2xl border border-border bg-card/40 hover:bg-card/80 hover:border-accent/30 transition-all duration-300">
                       <RIcon className="size-5 text-muted-foreground group-hover:text-accent mb-4 transition-colors" />
-                      <h4 className="font-semibold mb-2 tracking-tight group-hover:text-accent transition-colors">
+                      <h3 className="font-semibold mb-2 tracking-tight group-hover:text-accent transition-colors">
                         {s.title}
-                      </h4>
+                      </h3>
                       <p className="text-foreground/60 text-[13.5px] leading-relaxed line-clamp-2">
                         {s.body}
                       </p>

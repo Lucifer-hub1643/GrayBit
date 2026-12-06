@@ -1,13 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Linkedin, Instagram, Phone, Mail, MessageCircle } from "lucide-react";
 import { buildContactMailto, buildWhatsAppUrl } from "@/lib/contact";
-import {
-  COMPANY,
-  CONTACT_SERVICES,
-  FOOTER_SITE_LINKS,
-  FOOTER_SOCIAL_LINKS,
-  SERVICES,
-} from "@/lib/content";
+import { COMPANY, FOOTER_SITE_LINKS, FOOTER_SOCIAL_LINKS, SERVICES } from "@/lib/content";
 
 const SOCIAL_ICONS = {
   LinkedIn: Linkedin,
@@ -48,11 +42,11 @@ export function SiteFooter() {
             <p className="mt-4 text-xs text-muted-foreground/75">{COMPANY.location}</p>
           </div>
 
-          {/* Nine capabilities */}
+          {/* Capabilities */}
           <nav className="md:col-span-2 lg:col-span-5 xl:col-span-6" aria-label="Capabilities">
             <FooterHeading>What we do</FooterHeading>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3">
-              {SERVICES.map((service, index) => (
+              {SERVICES.map((service) => (
                 <li key={service.slug}>
                   <Link
                     to="/services/$slug"
@@ -60,7 +54,7 @@ export function SiteFooter() {
                     className="footer-link text-sm block w-fit"
                     data-cursor="grow"
                   >
-                    {CONTACT_SERVICES[index] ?? service.title}
+                    {service.shortTitle}
                   </Link>
                 </li>
               ))}

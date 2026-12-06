@@ -7,7 +7,10 @@ import { TiltCard } from "@/components/TiltCard";
 import { Magnetic } from "@/components/Magnetic";
 import { Counter } from "@/components/Counter";
 import { AuroraShader } from "@/components/AuroraShader";
-import { SERVICES, COMPANY } from "@/lib/content";
+import { SERVICES, COMPANY, SITE_URL } from "@/lib/content";
+
+const description =
+  "Explore GrayBit Labs services in AI, software and product design, cloud infrastructure, cybersecurity, commerce, automation, testing, and ongoing support.";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -15,15 +18,15 @@ export const Route = createFileRoute("/services")({
       { title: `Services | ${COMPANY.name}` },
       {
         name: "description",
-        content:
-          "Custom LLM fine-tuning, AI agents, conversational and voice bots, RAG systems, computer vision, web and mobile apps, MLOps, and AI strategy. Built by GrayBit Labs.",
+        content: description,
       },
       { property: "og:title", content: `Services | ${COMPANY.name}` },
       {
         property: "og:description",
-        content: "Nine capabilities for teams building real AI products.",
+        content: description,
       },
     ],
+    links: [{ rel: "canonical", href: `${SITE_URL}/services` }],
   }),
   component: ServicesPage,
 });
@@ -42,13 +45,13 @@ function ServicesPage() {
           </SectionReveal>
           <h1 className="font-display text-4xl md:text-6xl lg:text-[4.5rem] font-medium tracking-tight max-w-4xl leading-[1.05]">
             <SplitText
-              text="Nine ways we help you"
+              text="How we help you"
               split="word"
               stagger={0.06}
               className="block text-silver"
             />
             <SplitText
-              text="ship AI that actually works."
+              text="ship AI and software that work."
               split="word"
               stagger={0.05}
               delay={0.3}
@@ -76,6 +79,7 @@ function ServicesPage() {
                   <Link
                     to="/services/$slug"
                     params={{ slug: s.slug }}
+                    aria-label={s.title}
                     data-cursor="grow"
                     className="block h-full"
                   >

@@ -10,8 +10,15 @@ import {
   Compass,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { ENGINEERING_SERVICES } from "./engineering-services";
 
 // ─── Company ────────────────────────────────────────────────────────────────
+
+export const SITE_URL = (
+  (typeof process !== "undefined" && process.env.VITE_SITE_URL) ||
+  import.meta.env.VITE_SITE_URL ||
+  "https://graybitlabs.com"
+).replace(/\/+$/, "");
 
 export const COMPANY = {
   name: "GrayBit Labs",
@@ -68,16 +75,19 @@ export interface Service {
   icon: LucideIcon;
   slug: string;
   title: string;
+  shortTitle: string;
+  relatedSlugs?: string[];
   body: string;
   items: string[];
   detail: ServiceDetail;
 }
 
-export const SERVICES: Service[] = [
+export const FEATURED_SERVICES: Service[] = [
   {
     icon: Brain,
     slug: "llm-fine-tuning",
     title: "Custom LLM Fine-tuning",
+    shortTitle: "LLM Fine-tuning",
     body: "We fine-tune open-source models on your data. Domain vocabulary, internal tone, regulated workflows. You stop renting general intelligence and start owning a model that thinks like your business.",
     items: ["Domain adaptation", "LoRA / QLoRA / DPO", "RLHF and evaluation", "On-prem or VPC deploy"],
     detail: {
@@ -89,6 +99,7 @@ export const SERVICES: Service[] = [
       inPractice: [
         "We start with the data you already have. Support transcripts, internal wikis, regulatory documents, recorded sales calls. We clean it, structure it, and use it to train a smaller open-source model (usually a Llama, Mistral, or Qwen variant) to behave like a domain expert who works at your company.",
         "The result is a model that runs cheaper, responds faster, and is dramatically more accurate on the work you actually care about. You stop paying GPT-4 prices for tasks a fine-tuned 7B model now handles better. You also stop sending your data to a third-party API every time someone hits a button.",
+        "For generative AI in an enterprise workflow, we evaluate the custom LLM on real tasks such as drafting a case summary or extracting terms from a contract. Your reviewers define which errors matter before we choose a model.",
       ],
       whatYouGet: [
         { t: "A fine-tuned model", b: "Deployed in your VPC, on dedicated GPUs, or fully on-prem. You hold the weights. No vendor lock-in." },
@@ -116,6 +127,7 @@ export const SERVICES: Service[] = [
     icon: Workflow,
     slug: "ai-agents",
     title: "AI Agents and Automation",
+    shortTitle: "AI Agents",
     body: "Multi-step agents that read, reason, and act across your tools. Research, drafting, ticketing, billing. With deterministic guardrails and human-in-the-loop checkpoints, you stay in control.",
     items: ["Tool-use orchestration", "Multi-agent systems", "Workflow automation", "Safety guardrails"],
     detail: {
@@ -154,6 +166,7 @@ export const SERVICES: Service[] = [
     icon: MessagesSquare,
     slug: "chatbots",
     title: "Conversational AI and Chatbots",
+    shortTitle: "Chatbots",
     body: "Customer-facing assistants and internal copilots, grounded in your data. Slack, WhatsApp, web, in-app. Built to resolve, not deflect. Hand-off to humans when it matters, with audit trails for everything.",
     items: ["Support copilots", "Sales and lead bots", "Slack, WhatsApp, web", "Live hand-off and analytics"],
     detail: {
@@ -192,6 +205,7 @@ export const SERVICES: Service[] = [
     icon: PhoneCall,
     slug: "voice-ai",
     title: "Voice AI and Calling Bots",
+    shortTitle: "Voice AI",
     body: "Real-time voice agents that book appointments, qualify leads, and run outbound campaigns at scale. Natural prosody, sub-second latency, full call recordings with CRM sync.",
     items: ["Inbound IVR replacement", "Outbound calling", "Multilingual voice", "Twilio, Vapi, LiveKit"],
     detail: {
@@ -230,6 +244,7 @@ export const SERVICES: Service[] = [
     icon: Database,
     slug: "rag",
     title: "RAG and Knowledge Systems",
+    shortTitle: "RAG Systems",
     body: "Give your team instant, cited answers from the contracts, manuals, and ticket history locked inside your stack. Hybrid search, document parsing, citation grounding, continuous evaluation. Hallucination-resistant by design.",
     items: ["Hybrid vector search", "Document parsing", "Citation grounding", "Continuous eval"],
     detail: {
@@ -268,6 +283,7 @@ export const SERVICES: Service[] = [
     icon: Eye,
     slug: "computer-vision",
     title: "Computer Vision",
+    shortTitle: "Computer Vision",
     body: "Real-time detection, OCR, defect inspection, and spatial intelligence at the edge or in your cloud. From manufacturing QA to retail shelf analytics. Vision systems that actually ship.",
     items: ["Detection and tracking", "OCR pipelines", "Edge inference", "MLOps integration"],
     detail: {
@@ -279,6 +295,7 @@ export const SERVICES: Service[] = [
       inPractice: [
         "We design for the deployment environment first. Edge or cloud? GPU, CPU, or NPU? What's the latency budget? What happens when the network drops? These constraints decide model architecture, quantization strategy, and the entire pipeline shape.",
         "Then we obsess over the data. Real-world vision systems live or die on training data that matches deployment conditions. We help you build a labeling workflow, an active-learning loop that prioritizes the most informative new samples, and an evaluation set that reflects the hard cases, not the easy ones that inflate your metric.",
+        "When an image alone leaves a decision ambiguous, we can pair it with text. A multimodal model can compare a photographed label with the order record and route a mismatch to an inspector.",
       ],
       whatYouGet: [
         { t: "A production vision pipeline", b: "From camera or upload to result, with logging at every stage. Deployable on edge devices, on-prem servers, or in your cloud." },
@@ -306,6 +323,7 @@ export const SERVICES: Service[] = [
     icon: Smartphone,
     slug: "web-mobile",
     title: "Web and Mobile Apps",
+    shortTitle: "Web and Mobile",
     body: "Fast, polished applications with AI built in from day one, not bolted on later. React, Next.js, React Native, Expo. Real-time interfaces, generative UIs, production telemetry.",
     items: ["React, Next.js", "React Native, Expo", "Real-time streaming UI", "Design and engineering"],
     detail: {
@@ -317,6 +335,7 @@ export const SERVICES: Service[] = [
       inPractice: [
         "We work as one team: design, frontend, backend, ML. No throwing requirements over a wall. The same engineers who build the model write the React component that streams its output, because the two decisions are inseparable.",
         "We default to fast, native-feeling experiences: React with SSR, React Native or Expo for mobile, type-safe APIs, edge-deployed inference. We don't ship something that takes four seconds to start replying. If we can't get a streaming token in under 400ms, we redesign the architecture.",
+        "Our full-stack work covers custom websites, scalable web platforms, progressive web applications, and cross-platform iOS and Android apps. We choose the delivery format around the job, whether that means offline access for field staff or a browser link a customer can open immediately.",
       ],
       whatYouGet: [
         { t: "A finished product", b: "Designed, engineered, deployed. App store, web, or both. With a real backend, not a Vercel demo." },
@@ -344,6 +363,7 @@ export const SERVICES: Service[] = [
     icon: Server,
     slug: "mlops",
     title: "Data Engineering and MLOps",
+    shortTitle: "Data and MLOps",
     body: "The infrastructure that makes AI actually work. Pipelines, vector stores, eval harnesses, observability, CI/CD for models. We build the rails your AI rides on.",
     items: ["Data pipelines", "Vector and feature stores", "Eval and monitoring", "Model CI/CD"],
     detail: {
@@ -355,6 +375,7 @@ export const SERVICES: Service[] = [
       inPractice: [
         "We start by auditing what you already have. Most teams have more infrastructure than they realize and more gaps than they want to admit. We fix the gaps, document what's there, and add the missing pieces: an evaluation pipeline that runs on every model change, an observability layer that tells you when latency or quality drifts, a retraining schedule that doesn't require a human to remember to kick it off.",
         "We design for the team you have today and the team you'll have in six months. Documentation matters. Runbooks matter. Boring, predictable systems beat clever ones that only one person understands.",
+        "We build ETL pipelines into data warehouses and turn the same validated data into business intelligence dashboards. For predictive analytics, we track how a machine learning model’s forecasts compare with actual outcomes. For LLMOps, we track prompt and model versions alongside quality, latency, and cost.",
       ],
       whatYouGet: [
         { t: "Data pipelines you can trust", b: "Ingestion, validation, transformation, versioning. With automated alerts when something looks wrong." },
@@ -382,6 +403,7 @@ export const SERVICES: Service[] = [
     icon: Compass,
     slug: "strategy",
     title: "AI Strategy and Advisory",
+    shortTitle: "Strategy and Advisory",
     body: "Not sure where to start? We audit your operations, find the highest-leverage AI opportunities, and deliver a clear implementation roadmap. Counsel from engineers, not slide-deck consultants.",
     items: ["Operations audit", "Roadmap design", "Model selection", "Team coaching"],
     detail: {
@@ -417,6 +439,8 @@ export const SERVICES: Service[] = [
     },
   },
 ];
+
+export const SERVICES: Service[] = [...FEATURED_SERVICES, ...ENGINEERING_SERVICES];
 
 // ─── Case Studies ───────────────────────────────────────────────────────────
 
@@ -558,17 +582,7 @@ export const PRINCIPLES = [
 
 // ─── Services for contact form ───────────────────────────────────────────────
 
-export const CONTACT_SERVICES = [
-  "LLM Fine-tuning",
-  "AI Agents",
-  "Chatbots",
-  "Voice AI",
-  "RAG Systems",
-  "Computer Vision",
-  "Web and Mobile",
-  "Data and MLOps",
-  "Strategy and Advisory",
-];
+export const CONTACT_SERVICES = SERVICES.map((service) => service.shortTitle);
 
 // ─── Client logos (marquee) ──────────────────────────────────────────────────
 
