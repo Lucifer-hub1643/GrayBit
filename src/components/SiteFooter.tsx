@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Linkedin, Instagram, Phone, Mail } from "lucide-react";
+import { Linkedin, Instagram, Phone, Mail, MessageCircle } from "lucide-react";
+import { buildContactMailto, buildWhatsAppUrl } from "@/lib/contact";
 import {
   COMPANY,
   CONTACT_SERVICES,
@@ -29,11 +30,7 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Brand */}
           <div className="md:col-span-2 lg:col-span-3">
-            <Link
-              to="/"
-              className="inline-flex items-center mb-5"
-              aria-label="GrayBit Labs home"
-            >
+            <Link to="/" className="inline-flex items-center mb-5" aria-label="GrayBit Labs home">
               <img
                 src="/graybit-logo.png"
                 alt="GrayBit Labs"
@@ -52,10 +49,7 @@ export function SiteFooter() {
           </div>
 
           {/* Nine capabilities */}
-          <nav
-            className="md:col-span-2 lg:col-span-5 xl:col-span-6"
-            aria-label="Capabilities"
-          >
+          <nav className="md:col-span-2 lg:col-span-5 xl:col-span-6" aria-label="Capabilities">
             <FooterHeading>What we do</FooterHeading>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3">
               {SERVICES.map((service, index) => (
@@ -79,11 +73,7 @@ export function SiteFooter() {
             <ul className="space-y-3">
               {FOOTER_SITE_LINKS.map((link) => (
                 <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className="footer-link text-sm block w-fit"
-                    data-cursor="grow"
-                  >
+                  <Link to={link.to} className="footer-link text-sm block w-fit" data-cursor="grow">
                     {link.label}
                   </Link>
                 </li>
@@ -97,7 +87,7 @@ export function SiteFooter() {
             <ul className="space-y-3">
               <li>
                 <a
-                  href={`mailto:${COMPANY.email}`}
+                  href={buildContactMailto()}
                   className="footer-link inline-flex items-start gap-2.5"
                   data-cursor="grow"
                 >
@@ -106,14 +96,25 @@ export function SiteFooter() {
                 </a>
               </li>
               {COMPANY.phones.map((phone) => (
-                <li key={phone.href}>
+                <li key={phone.href} className="flex flex-col items-start gap-1">
                   <a
                     href={phone.href}
+                    aria-label={`Call GrayBit Labs at ${phone.display}`}
                     className="footer-link inline-flex items-center gap-2.5"
                     data-cursor="grow"
                   >
                     <Phone className="size-3.5 shrink-0 text-muted-foreground" />
                     <span>{phone.display}</span>
+                  </a>
+                  <a
+                    href={buildWhatsAppUrl(phone.href)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Chat with GrayBit Labs on WhatsApp at ${phone.display}`}
+                    className="footer-link inline-flex items-center gap-2.5 text-xs"
+                  >
+                    <MessageCircle className="size-3.5 shrink-0" />
+                    WhatsApp
                   </a>
                 </li>
               ))}
@@ -124,15 +125,16 @@ export function SiteFooter() {
                 const Icon = SOCIAL_ICONS[link.label as keyof typeof SOCIAL_ICONS];
                 if (!Icon) return null;
 
-                const isPlaceholder = !link.href || link.href === "#";
                 const className =
                   "inline-flex size-9 items-center justify-center rounded-md border border-border transition-colors duration-150";
 
-                if (isPlaceholder) {
+                if (!link.href || link.href === "#") {
                   return (
                     <li key={link.label}>
                       <span
                         aria-label={`${link.label} (coming soon)`}
+                        aria-disabled="true"
+                        title={`${link.label} profile coming soon`}
                         className={`${className} text-muted-foreground/40 cursor-default`}
                       >
                         <Icon className="size-4" />
@@ -162,7 +164,9 @@ export function SiteFooter() {
 
         {/* Bottom bar */}
         <div className="mt-12 pt-6 border-t border-border text-xs text-muted-foreground">
-          <p>© {year} {COMPANY.name}. All rights reserved.</p>
+          <p>
+            © {year} {COMPANY.name}. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>

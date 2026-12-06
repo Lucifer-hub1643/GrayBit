@@ -1,0 +1,5 @@
+# Optional automatic sending. Without a key, the form opens an email draft.
+RESEND_API_KEY=
+CONTACT_EMAIL=career@graybitlabs.com
+# Must be a sender on a verified domain in your Resend account.
+CONTACT_FROM_EMAIL="GrayBit Labs <noreply@graybitlabs.com>"

@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 
 interface SplitTextProps {
   text: string;
@@ -14,7 +14,7 @@ interface SplitTextProps {
   as?: "h1" | "h2" | "h3" | "h4" | "p" | "span" | "div";
 }
 
-const unitVariants = {
+const unitVariants: Variants = {
   hidden: { y: "110%", opacity: 0, rotate: 2 },
   show: {
     y: "0%",
@@ -41,9 +41,7 @@ export function SplitText({
   const Comp = motion[as] as typeof motion.span;
 
   const units =
-    split === "word"
-      ? text.split(/(\s+)/).filter((s) => s.length > 0)
-      : Array.from(text);
+    split === "word" ? text.split(/(\s+)/).filter((s) => s.length > 0) : Array.from(text);
 
   if (reduced) {
     return <Comp className={className}>{text}</Comp>;

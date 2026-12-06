@@ -13,6 +13,8 @@ import {
   MessageCircle,
   Linkedin,
   Instagram,
+  Copy,
+  ExternalLink,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -22,11 +24,14 @@ import { SplitText } from "@/components/SplitText";
 import { Magnetic } from "@/components/Magnetic";
 import { AuroraShader } from "@/components/AuroraShader";
 import { COMPANY, CONTACT_SERVICES } from "@/lib/content";
+import { submitContactForm } from "@/lib/contact-action";
 import {
-  submitContactForm,
   contactSchema,
+  buildContactMailto,
+  buildContactGmailUrl,
+  buildWhatsAppUrl,
   type ContactInput,
-} from "@/lib/contact-action";
+} from "@/lib/contact";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -50,6 +55,11 @@ export const Route = createFileRoute("/contact")({
 function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [feedback, setFeedback] = useState<{
+    kind: "draft" | "error";
+    message: string;
+    data: ContactInput;
+  } | null>(null);
 
   const {
     register,
@@ -62,16 +72,43 @@ function ContactPage() {
   });
 
   function toggleService(s: string) {
-    setSelectedServices((prev) => {
-      const next = prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s];
-      setValue("services", next.join(", "), { shouldValidate: true });
-      return next;
+    const next = selectedServices.includes(s)
+      ? selectedServices.filter((service) => service !== s)
+      : [...selectedServices, s];
+    setSelectedServices(next);
+    setValue("services", next.join(", "), { shouldValidate: true });
+    setFeedback(null);
+  }
+
+  function openEmailDraft(data: ContactInput) {
+    setFeedback({
+      kind: "draft",
+      message:
+        "Your email draft is ready. Send it from your email app to finish contacting us. If it didn't open, use an option below.",
+      data,
     });
+    window.location.assign(buildContactMailto(data));
   }
 
   async function onSubmit(data: ContactInput) {
-    await submitContactForm({ data });
-    setSubmitted(true);
+    setFeedback(null);
+    try {
+      const result = await submitContactForm({ data });
+      if (result.status === "sent") {
+        setSubmitted(true);
+      } else if (result.status === "email-client") {
+        openEmailDraft(data);
+      } else {
+        setFeedback({ kind: "error", message: result.message, data });
+      }
+    } catch {
+      setFeedback({
+        kind: "error",
+        message:
+          "We couldn't confirm your message was sent. Your brief is still here. Try again or send it by email below.",
+        data,
+      });
+    }
   }
 
   return (
@@ -102,8 +139,8 @@ function ContactPage() {
           </h1>
           <SectionReveal delay={500}>
             <p className="mt-7 max-w-2xl text-foreground/70 text-base md:text-lg leading-relaxed">
-              We respond within one business day. If your project isn't a fit,
-              we'll tell you why and point you toward someone who can help.
+              We respond within one business day. If your project isn't a fit, we'll tell you why
+              and point you toward someone who can help.
             </p>
           </SectionReveal>
         </div>
@@ -117,12 +154,16 @@ function ContactPage() {
             {/* Email block */}
             <ContactRow icon={Mail} label="Email">
               <a
-                href={`mailto:${COMPANY.email}`}
+                href={buildContactMailto()}
                 data-cursor="grow"
                 className="font-display text-2xl md:text-3xl tracking-tight text-silver hover:text-electric transition-all duration-300 break-all"
               >
                 {COMPANY.email}
               </a>
+              <p className="mt-3 text-sm text-muted-foreground">
+                Opens your email app. Prefer webmail?
+              </p>
+              <EmailOptions showEmailApp={false} />
             </ContactRow>
 
             {/* Phone blocks */}
@@ -135,13 +176,15 @@ function ContactPage() {
                   >
                     <a
                       href={p.href}
+                      aria-label={`Call GrayBit Labs at ${p.display}`}
                       data-cursor="grow"
                       className="font-mono text-base md:text-lg text-foreground hover:text-accent transition-colors duration-200"
                     >
                       {p.display}
                     </a>
                     <a
-                      href={p.whatsapp}
+                      href={buildWhatsAppUrl(p.href)}
+                      aria-label={`Chat with GrayBit Labs on WhatsApp at ${p.display}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       data-cursor="grow"
@@ -196,6 +239,7 @@ function ContactPage() {
             ) : (
               <form
                 onSubmit={handleSubmit(onSubmit)}
+                onChange={() => setFeedback(null)}
                 noValidate
                 className="relative border border-border rounded-3xl p-7 md:p-10 bg-card/40 backdrop-blur-md space-y-7 overflow-hidden"
               >
@@ -210,20 +254,49 @@ function ContactPage() {
                 />
 
                 <div className="relative grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FloatField id="name" label="Your name" error={errors.name?.message} {...register("name")} />
-                  <FloatField id="email" label="Work email" type="email" error={errors.email?.message} {...register("email")} />
+                  <FloatField
+                    id="name"
+                    label="Your name"
+                    autoComplete="name"
+                    required
+                    maxLength={100}
+                    error={errors.name?.message}
+                    {...register("name")}
+                  />
+                  <FloatField
+                    id="email"
+                    label="Work email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    maxLength={254}
+                    error={errors.email?.message}
+                    {...register("email")}
+                  />
                 </div>
 
                 <div className="relative grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FloatField id="company" label="Company (optional)" {...register("company")} />
-                  <FloatField id="budget" label="Approx. budget (optional)" {...register("budget")} />
+                  <FloatField
+                    id="company"
+                    label="Company (optional)"
+                    autoComplete="organization"
+                    maxLength={200}
+                    {...register("company")}
+                  />
+                  <FloatField
+                    id="budget"
+                    label="Approx. budget (optional)"
+                    maxLength={100}
+                    {...register("budget")}
+                  />
                 </div>
 
                 {/* Services */}
-                <div className="relative">
-                  <label className="block text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground mb-3">
+                <fieldset className="relative">
+                  <legend className="block text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground mb-3">
                     What can we help with?
-                  </label>
+                  </legend>
+                  <input type="hidden" {...register("services")} />
                   <div className="flex flex-wrap gap-2">
                     {CONTACT_SERVICES.map((s) => {
                       const active = selectedServices.includes(s);
@@ -232,6 +305,7 @@ function ContactPage() {
                           type="button"
                           key={s}
                           onClick={() => toggleService(s)}
+                          aria-pressed={active}
                           whileTap={{ scale: 0.96 }}
                           data-cursor="grow"
                           className={`px-3.5 py-1.5 rounded-full text-[13px] border transition-all duration-200 ${
@@ -246,21 +320,43 @@ function ContactPage() {
                       );
                     })}
                   </div>
-                </div>
+                </fieldset>
 
                 {/* Message */}
                 <div className="relative field-float">
                   <textarea
                     id="message"
                     placeholder=" "
+                    required
+                    maxLength={5000}
+                    aria-invalid={!!errors.message}
+                    aria-describedby={errors.message ? "message-error" : undefined}
                     {...register("message")}
                   />
                   <label htmlFor="message">Project brief</label>
-                  {errors.message && <p className="err">{errors.message.message}</p>}
+                  {errors.message && (
+                    <p id="message-error" className="err" role="alert">
+                      {errors.message.message}
+                    </p>
+                  )}
                 </div>
 
+                {feedback && (
+                  <div
+                    role={feedback.kind === "error" ? "alert" : "status"}
+                    className={`relative rounded-xl border p-5 text-sm leading-relaxed ${
+                      feedback.kind === "error"
+                        ? "border-destructive/40 bg-destructive/5"
+                        : "border-accent/40 bg-accent/5"
+                    }`}
+                  >
+                    <p>{feedback.message}</p>
+                    <EmailOptions data={feedback.data} />
+                  </div>
+                )}
+
                 {/* Submit */}
-                <div className="relative flex items-center justify-between gap-4 pt-2">
+                <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
                   <p className="text-xs text-muted-foreground max-w-xs">
                     No spam, no sales calls. Just an engineer reading your brief.
                   </p>
@@ -285,6 +381,14 @@ function ContactPage() {
                     </button>
                   </Magnetic>
                 </div>
+                <button
+                  type="button"
+                  onClick={handleSubmit(openEmailDraft)}
+                  disabled={isSubmitting}
+                  className="relative text-sm text-muted-foreground underline underline-offset-4 hover:text-accent disabled:opacity-60"
+                >
+                  Send this brief from my email app
+                </button>
               </form>
             )}
           </SectionReveal>
@@ -310,7 +414,10 @@ function SuccessCard() {
   );
 
   return (
-    <div className="relative border border-border rounded-3xl p-10 md:p-16 bg-card/40 backdrop-blur-md text-center overflow-hidden">
+    <div
+      role="status"
+      className="relative border border-border rounded-3xl p-10 md:p-16 bg-card/40 backdrop-blur-md text-center overflow-hidden"
+    >
       <AuroraShader className="opacity-50" />
 
       {/* Pixel burst */}
@@ -343,7 +450,7 @@ function SuccessCard() {
         className="relative font-display text-3xl md:text-4xl font-semibold tracking-tight"
       >
         <span className="text-silver">Message </span>
-        <span className="text-electric">received.</span>
+        <span className="text-electric">sent.</span>
       </motion.h2>
 
       <motion.p
@@ -352,8 +459,8 @@ function SuccessCard() {
         transition={{ delay: 0.5, duration: 0.6 }}
         className="relative mt-4 text-foreground/75 max-w-md mx-auto leading-relaxed text-[15px] md:text-base"
       >
-        Thanks for reaching out. A senior engineer from {COMPANY.name} will be in
-        touch within one business day.
+        Thanks for reaching out. A senior engineer from {COMPANY.name} will be in touch within one
+        business day.
       </motion.p>
 
       <motion.p
@@ -362,9 +469,61 @@ function SuccessCard() {
         transition={{ delay: 0.8, duration: 0.6 }}
         className="relative mt-6 font-mono text-xs text-muted-foreground/70 uppercase tracking-[0.2em]"
       >
-        Watch for a reply from{" "}
-        <span className="text-accent">{COMPANY.email}</span>
+        Watch for a reply from <span className="text-accent">{COMPANY.email}</span>
       </motion.p>
+    </div>
+  );
+}
+
+function EmailOptions({
+  data,
+  showEmailApp = true,
+}: {
+  data?: ContactInput;
+  showEmailApp?: boolean;
+}) {
+  const [copyMessage, setCopyMessage] = useState("");
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(COMPANY.email);
+      setCopyMessage("Email address copied.");
+    } catch {
+      setCopyMessage(`Please select and copy ${COMPANY.email}.`);
+    }
+  }
+
+  return (
+    <div className="mt-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-sm">
+        {showEmailApp && (
+          <a
+            href={buildContactMailto(data)}
+            className="inline-flex items-center gap-1.5 text-accent hover:underline"
+          >
+            <Mail className="size-3.5" /> Open email app
+          </a>
+        )}
+        <a
+          href={buildContactGmailUrl(data)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-accent hover:underline"
+        >
+          <ExternalLink className="size-3.5" /> Open Gmail
+        </a>
+        <button
+          type="button"
+          onClick={copyEmail}
+          aria-label={`Copy ${COMPANY.email}`}
+          className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+        >
+          <Copy className="size-3.5" /> Copy email
+        </button>
+      </div>
+      <p role="status" className="mt-2 text-sm text-muted-foreground">
+        {copyMessage}
+      </p>
     </div>
   );
 }
@@ -407,6 +566,8 @@ function SocialPill({
     return (
       <span
         aria-label={`${children} (coming soon)`}
+        aria-disabled="true"
+        title={`${children} profile coming soon`}
         className={`${className} text-muted-foreground/50 cursor-default`}
       >
         <Icon className="size-4" />
@@ -444,10 +605,16 @@ const FloatField = forwardRef<HTMLInputElement, FloatFieldProps>(
         id={id}
         type={type}
         placeholder=" "
+        aria-invalid={!!error}
+        aria-describedby={error ? `${id}-error` : undefined}
         {...rest}
       />
       <label htmlFor={id}>{label}</label>
-      {error && <p className="err">{error}</p>}
+      {error && (
+        <p id={`${id}-error`} className="err" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   ),
 );

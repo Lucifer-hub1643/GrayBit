@@ -24,8 +24,8 @@ export const COMPANY = {
     { display: "+91 93540 70060", href: "tel:+919354070060", whatsapp: "https://wa.me/919354070060" },
   ],
   twitter: "@graybitlabs",
-  linkedin: "#",
-  instagram: "#",
+  linkedin: "https://www.linkedin.com/company/gray-bit-labs/home/",
+  instagram: "https://www.instagram.com/graybitlabs/",
   location: "Delhi NCR, India. Remote worldwide.",
 };
 
