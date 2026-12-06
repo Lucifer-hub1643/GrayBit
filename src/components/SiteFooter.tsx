@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Linkedin, Instagram, Phone, Mail, MessageCircle } from "lucide-react";
-import { buildContactMailto, buildWhatsAppUrl } from "@/lib/contact";
+import { Linkedin, Instagram, Mail } from "lucide-react";
 import { COMPANY, FOOTER_SITE_LINKS, FOOTER_SOCIAL_LINKS, SERVICES } from "@/lib/content";
 
 const SOCIAL_ICONS = {
@@ -8,7 +7,7 @@ const SOCIAL_ICONS = {
   Instagram: Instagram,
 } as const;
 
-export function SiteFooter() {
+export function SiteFooter({ contactEmail = COMPANY.email }: { contactEmail?: string }) {
   const year = new Date().getFullYear();
 
   return (
@@ -78,89 +77,60 @@ export function SiteFooter() {
           {/* Contact */}
           <div className="lg:col-span-2">
             <FooterHeading>Get in touch</FooterHeading>
-            <ul className="space-y-3">
-              <li>
-                <a
-                  href={buildContactMailto()}
-                  className="footer-link inline-flex items-start gap-2.5"
-                  data-cursor="grow"
-                >
-                  <Mail className="size-3.5 shrink-0 mt-0.5 text-muted-foreground" />
-                  <span>{COMPANY.email}</span>
-                </a>
-              </li>
-              {COMPANY.phones.map((phone) => (
-                <li key={phone.href} className="flex flex-col items-start gap-1">
-                  <a
-                    href={phone.href}
-                    aria-label={`Call GrayBit Labs at ${phone.display}`}
-                    className="footer-link inline-flex items-center gap-2.5"
-                    data-cursor="grow"
-                  >
-                    <Phone className="size-3.5 shrink-0 text-muted-foreground" />
-                    <span>{phone.display}</span>
-                  </a>
-                  <a
-                    href={buildWhatsAppUrl(phone.href)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Chat with GrayBit Labs on WhatsApp at ${phone.display}`}
-                    className="footer-link inline-flex items-center gap-2.5 text-xs"
-                  >
-                    <MessageCircle className="size-3.5 shrink-0" />
-                    WhatsApp
-                  </a>
-                </li>
-              ))}
-            </ul>
-
-            <ul className="mt-6 flex items-center gap-3">
-              {FOOTER_SOCIAL_LINKS.map((link) => {
-                const Icon = SOCIAL_ICONS[link.label as keyof typeof SOCIAL_ICONS];
-                if (!Icon) return null;
-
-                const className =
-                  "inline-flex size-9 items-center justify-center rounded-md border border-border transition-colors duration-150";
-
-                if (!link.href || link.href === "#") {
-                  return (
-                    <li key={link.label}>
-                      <span
-                        aria-label={`${link.label} (coming soon)`}
-                        aria-disabled="true"
-                        title={`${link.label} profile coming soon`}
-                        className={`${className} text-muted-foreground/40 cursor-default`}
-                      >
-                        <Icon className="size-4" />
-                      </span>
-                    </li>
-                  );
-                }
-
-                return (
-                  <li key={link.label}>
-                    <a
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={link.label}
-                      className={`${className} text-muted-foreground hover:text-foreground hover:border-foreground/20`}
-                      data-cursor="grow"
-                    >
-                      <Icon className="size-4" />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
+            <a
+              href={`mailto:${contactEmail}`}
+              className="footer-link inline-flex max-w-full items-start gap-2.5"
+              data-cursor="grow"
+            >
+              <Mail aria-hidden className="size-3.5 shrink-0 mt-0.5 text-muted-foreground" />
+              <span className="min-w-0 break-words">{contactEmail}</span>
+            </a>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-12 pt-6 border-t border-border text-xs text-muted-foreground">
+        <div className="mt-12 pt-6 border-t border-border flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
           <p>
             © {year} {COMPANY.name}. All rights reserved.
           </p>
+          <ul aria-label="Follow GrayBit Labs" className="flex items-center gap-3">
+            {FOOTER_SOCIAL_LINKS.map((link) => {
+              const Icon = SOCIAL_ICONS[link.label as keyof typeof SOCIAL_ICONS];
+              if (!Icon) return null;
+
+              const className =
+                "inline-flex size-9 items-center justify-center rounded-md border border-border transition-colors duration-150";
+
+              if (!link.href || link.href === "#") {
+                return (
+                  <li key={link.label}>
+                    <span
+                      aria-label={`${link.label} (coming soon)`}
+                      aria-disabled="true"
+                      title={`${link.label} profile coming soon`}
+                      className={`${className} text-muted-foreground/40 cursor-default`}
+                    >
+                      <Icon className="size-4" />
+                    </span>
+                  </li>
+                );
+              }
+
+              return (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={link.label}
+                    className={`${className} text-muted-foreground hover:text-foreground hover:border-foreground/20`}
+                    data-cursor="grow"
+                  >
+                    <Icon className="size-4" />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </div>
     </footer>

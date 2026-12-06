@@ -298,9 +298,8 @@ function ServiceDetailPage() {
                 <span className="text-electric">Let's scope it out.</span>
               </h3>
               <p className="mt-4 text-foreground/70 max-w-md leading-relaxed text-[15px] md:text-base">
-                A 30-minute call to understand your data, your problem, and
-                whether {service.title} is actually the right move. No slides,
-                no sales pitch.
+                Email us about your project. We’ll look at your requirements and whether{" "}
+                {service.title} fits the work.
               </p>
             </div>
             <Magnetic>
@@ -309,7 +308,7 @@ function ServiceDetailPage() {
                 data-cursor="grow"
                 className="btn-accent relative z-10 inline-flex items-center gap-2 px-7 py-4 text-sm shrink-0"
               >
-                Book a call <ArrowUpRight className="size-4" />
+                Email us <ArrowUpRight className="size-4" />
               </Link>
             </Magnetic>
           </div>

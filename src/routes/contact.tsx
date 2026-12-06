@@ -9,10 +9,6 @@ import {
   Mail,
   MapPin,
   Clock,
-  Phone,
-  MessageCircle,
-  Linkedin,
-  Instagram,
   Copy,
   ExternalLink,
 } from "lucide-react";
@@ -29,7 +25,6 @@ import {
   contactSchema,
   buildContactMailto,
   buildContactGmailUrl,
-  buildWhatsAppUrl,
   type ContactInput,
 } from "@/lib/contact";
 
@@ -166,38 +161,6 @@ function ContactPage() {
               <EmailOptions showEmailApp={false} />
             </ContactRow>
 
-            {/* Phone blocks */}
-            <ContactRow icon={Phone} label="Call us">
-              <ul className="space-y-2">
-                {COMPANY.phones.map((p) => (
-                  <li
-                    key={p.href}
-                    className="flex flex-wrap items-center justify-between gap-3 group"
-                  >
-                    <a
-                      href={p.href}
-                      aria-label={`Call GrayBit Labs at ${p.display}`}
-                      data-cursor="grow"
-                      className="font-mono text-base md:text-lg text-foreground hover:text-accent transition-colors duration-200"
-                    >
-                      {p.display}
-                    </a>
-                    <a
-                      href={buildWhatsAppUrl(p.href)}
-                      aria-label={`Chat with GrayBit Labs on WhatsApp at ${p.display}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-cursor="grow"
-                      className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-emerald-400/80 hover:text-emerald-300 transition-colors"
-                    >
-                      <MessageCircle className="size-3.5" />
-                      WhatsApp
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </ContactRow>
-
             {/* Response time */}
             <ContactRow icon={Clock} label="Response time">
               <p className="text-foreground/90 leading-relaxed text-sm">
@@ -215,21 +178,6 @@ function ContactPage() {
                 </span>
               </p>
             </ContactRow>
-
-            {/* Socials */}
-            <div className="pt-6 border-t border-border">
-              <p className="text-muted-foreground text-[11px] font-mono uppercase tracking-[0.25em] mb-4">
-                Follow along
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <SocialPill icon={Linkedin} href={COMPANY.linkedin}>
-                  LinkedIn
-                </SocialPill>
-                <SocialPill icon={Instagram} href={COMPANY.instagram}>
-                  Instagram
-                </SocialPill>
-              </div>
-            </div>
           </SectionReveal>
 
           {/* Form */}
@@ -547,47 +495,6 @@ function ContactRow({
       </div>
       <div>{children}</div>
     </div>
-  );
-}
-
-function SocialPill({
-  icon: Icon,
-  href,
-  children,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  href: string;
-  children: React.ReactNode;
-}) {
-  const className =
-    "inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full border border-border text-sm transition-all duration-200";
-
-  if (!href || href === "#") {
-    return (
-      <span
-        aria-label={`${children} (coming soon)`}
-        aria-disabled="true"
-        title={`${children} profile coming soon`}
-        className={`${className} text-muted-foreground/50 cursor-default`}
-      >
-        <Icon className="size-4" />
-        {children}
-      </span>
-    );
-  }
-
-  const external = href.startsWith("http");
-  return (
-    <a
-      href={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-      data-cursor="grow"
-      className={`${className} hover:border-accent/40 hover:bg-accent/10 hover:text-accent`}
-    >
-      <Icon className="size-4" />
-      {children}
-    </a>
   );
 }
 

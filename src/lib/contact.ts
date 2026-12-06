@@ -54,8 +54,3 @@ export function buildContactGmailUrl(data?: ContactInput) {
   }
   return `https://mail.google.com/mail/?${params}`;
 }
-
-export function buildWhatsAppUrl(phone: string) {
-  const message = `Hi ${COMPANY.name}, I'd like to discuss a project.`;
-  return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
-}

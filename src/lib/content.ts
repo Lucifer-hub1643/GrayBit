@@ -25,11 +25,7 @@ export const COMPANY = {
   tagline: "Where intelligence becomes infrastructure.",
   description:
     "GrayBit Labs is an AI engineering studio. We ship production-ready AI for businesses that need real results: fine-tuned LLMs, multi-agent systems, conversational and voice AI, RAG, computer vision, and the web and mobile apps that put them in your users' hands.",
-  email: "career@graybitlabs.com",
-  phones: [
-    { display: "+91 81789 24588", href: "tel:+918178924588", whatsapp: "https://wa.me/918178924588" },
-    { display: "+91 93540 70060", href: "tel:+919354070060", whatsapp: "https://wa.me/919354070060" },
-  ],
+  email: "founder@graybitlabs.com",
   twitter: "@graybitlabs",
   linkedin: "https://www.linkedin.com/company/gray-bit-labs/home/",
   instagram: "https://www.instagram.com/graybitlabs/",
@@ -42,12 +38,14 @@ export const NAV_LINKS = [
   { to: "/services", label: "Services" },
   { to: "/work", label: "Work" },
   { to: "/about", label: "About" },
+  { to: "/careers", label: "Careers" },
 ] as const;
 
 export const FOOTER_SITE_LINKS = [
   { to: "/", label: "Home" },
   { to: "/work", label: "Work" },
   { to: "/about", label: "About" },
+  { to: "/careers", label: "Careers" },
   { to: "/contact", label: "Contact Us" },
 ] as const;
 

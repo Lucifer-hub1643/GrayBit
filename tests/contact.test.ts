@@ -4,7 +4,6 @@ import {
   buildContactEmail,
   buildContactGmailUrl,
   buildContactMailto,
-  buildWhatsAppUrl,
   contactSchema,
   type ContactInput,
 } from "../src/lib/contact";
@@ -39,14 +38,9 @@ describe("contact links and validation", () => {
     expect(url.searchParams.get("body")).toBe(email.body);
   });
 
-  test("both published numbers have valid dial and WhatsApp destinations", () => {
-    for (const phone of COMPANY.phones) {
-      expect(phone.href).toMatch(/^tel:\+91\d{10}$/);
-      const whatsapp = new URL(buildWhatsAppUrl(phone.href));
-      expect(whatsapp.origin).toBe("https://wa.me");
-      expect(whatsapp.pathname).toBe(`/${phone.href.replace(/\D/g, "")}`);
-      expect(whatsapp.searchParams.get("text")).toContain(COMPANY.name);
-    }
+  test("general enquiries use the founder inbox", () => {
+    expect(buildContactMailto()).toBe("mailto:founder@graybitlabs.com");
+    expect(new URL(buildContactGmailUrl()).searchParams.get("to")).toBe("founder@graybitlabs.com");
   });
 
   test("rejects empty and whitespace-only fields, invalid emails, and header injection", () => {
