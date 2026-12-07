@@ -20,9 +20,9 @@ export function SiteFooter() {
           Site footer
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,3fr)_minmax(0,5fr)_auto_max-content] gap-10 lg:gap-8">
           {/* Brand */}
-          <div className="md:col-span-2 lg:col-span-3">
+          <div className="md:max-lg:col-span-2">
             <Link to="/" className="inline-flex items-center mb-5" aria-label="GrayBit Labs home">
               <img
                 src="/graybit-logo.png"
@@ -42,7 +42,7 @@ export function SiteFooter() {
           </div>
 
           {/* Capabilities */}
-          <nav className="md:col-span-2 lg:col-span-5 xl:col-span-6" aria-label="Capabilities">
+          <nav className="md:max-lg:col-span-2" aria-label="Capabilities">
             <FooterHeading>What we do</FooterHeading>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3">
               {SERVICES.map((service) => (
@@ -61,7 +61,7 @@ export function SiteFooter() {
           </nav>
 
           {/* Site */}
-          <nav className="lg:col-span-2" aria-label="Site">
+          <nav aria-label="Site">
             <FooterHeading>Site</FooterHeading>
             <ul className="space-y-3">
               {FOOTER_SITE_LINKS.map((link) => (
@@ -75,15 +75,15 @@ export function SiteFooter() {
           </nav>
 
           {/* Contact */}
-          <div className="lg:col-span-2">
+          <div>
             <FooterHeading>Get in touch</FooterHeading>
             <a
               href={`mailto:${COMPANY.email}`}
-              className="footer-link inline-flex max-w-full items-start gap-2.5"
+              className="footer-link inline-flex items-center gap-2.5 whitespace-nowrap"
               data-cursor="grow"
             >
-              <Mail aria-hidden className="size-3.5 shrink-0 mt-0.5 text-muted-foreground" />
-              <span className="min-w-0 break-words">{COMPANY.email}</span>
+              <Mail aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+              <span>{COMPANY.email}</span>
             </a>
           </div>
         </div>
