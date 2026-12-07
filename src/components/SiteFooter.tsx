@@ -7,7 +7,7 @@ const SOCIAL_ICONS = {
   Instagram: Instagram,
 } as const;
 
-export function SiteFooter({ contactEmail = COMPANY.email }: { contactEmail?: string }) {
+export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
@@ -78,12 +78,12 @@ export function SiteFooter({ contactEmail = COMPANY.email }: { contactEmail?: st
           <div className="lg:col-span-2">
             <FooterHeading>Get in touch</FooterHeading>
             <a
-              href={`mailto:${contactEmail}`}
+              href={`mailto:${COMPANY.email}`}
               className="footer-link inline-flex max-w-full items-start gap-2.5"
               data-cursor="grow"
             >
               <Mail aria-hidden className="size-3.5 shrink-0 mt-0.5 text-muted-foreground" />
-              <span className="min-w-0 break-words">{contactEmail}</span>
+              <span className="min-w-0 break-words">{COMPANY.email}</span>
             </a>
           </div>
         </div>

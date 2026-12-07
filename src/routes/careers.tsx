@@ -25,7 +25,7 @@ export const Route = createFileRoute("/careers")({
 
 function CareersPage() {
   return (
-    <SiteLayout contactEmail={CAREERS_EMAIL}>
+    <SiteLayout>
       <section className="relative isolate overflow-hidden border-b border-border grid-pattern">
         <img
           src={lattice}
