@@ -8,7 +8,7 @@ import {
   Loader2,
   Mail,
   MapPin,
-  Clock,
+  CalendarDays,
   Copy,
   ExternalLink,
 } from "lucide-react";
@@ -161,13 +161,35 @@ function ContactPage() {
               <EmailOptions showEmailApp={false} />
             </ContactRow>
 
-            {/* Response time */}
-            <ContactRow icon={Clock} label="Response time">
-              <p className="text-foreground/90 leading-relaxed text-sm">
-                Within one business day.{" "}
-                <span className="text-muted-foreground">Usually much faster.</span>
+            <section
+              aria-labelledby="founder-demo-heading"
+              className="rounded-2xl border border-accent/25 bg-linear-to-br from-accent/[0.07] to-card/30 p-5"
+            >
+              <div className="flex items-center gap-3">
+                <span className="inline-flex size-9 items-center justify-center rounded-lg border border-accent/25 bg-accent/10 text-accent">
+                  <CalendarDays aria-hidden className="size-4" />
+                </span>
+                <h2
+                  id="founder-demo-heading"
+                  className="font-display text-xl font-medium tracking-tight text-silver"
+                >
+                  Meet the founder
+                </h2>
+              </div>
+              <p className="mt-3 mb-4 text-sm leading-relaxed text-foreground/80">
+                Choose a time on Google Calendar for a 30-minute demo with the founder.
               </p>
-            </ContactRow>
+              <a
+                href="/demo"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="grow"
+                className="btn-accent inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium"
+              >
+                Book a Demo
+                <ArrowUpRight aria-hidden className="size-4" />
+              </a>
+            </section>
 
             {/* Location */}
             <ContactRow icon={MapPin} label="Where we operate">
