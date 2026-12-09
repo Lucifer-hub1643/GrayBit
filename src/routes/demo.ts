@@ -5,7 +5,8 @@ function redirectToBooking() {
   return new Response(null, {
     status: 302,
     headers: {
-      Location: "https://calendar.app.google/y1zqzUfCK3SFiPm38",
+      Location:
+        "https://calendar.google.com/calendar/appointments/schedules/AcZssZ0XtiCEfRi9BDcx_bkXhYphHerx1eq_F6PUo3YpYfWbBTsqCQt32-qa0nnh0KxSSG-itsbPgsh8",
       "Cache-Control": "no-store",
     },
   });
